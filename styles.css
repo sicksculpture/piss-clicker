@@ -25,6 +25,13 @@ body {
     user-select: none;
 }
 
+.game-container {
+    display: flex;
+    flex: 1;
+    height: 100vh;
+    overflow: hidden;
+}
+
 button {
     cursor: pointer;
     font-family: inherit;
@@ -114,11 +121,7 @@ img.fallback::after {
     display: none;
 }
 
-.game-container {
-    display: flex;
-    flex: 1;
-    height: 100%;
-}
+
 
 .left-panel {
     flex: 1;
@@ -336,6 +339,7 @@ h1 {
 .generators-list {
     flex: 1;
     overflow-y: auto;
+    height: calc(100vh - 85px);
     -webkit-overflow-scrolling: touch;
     padding: 10px;
     display: flex;
@@ -449,6 +453,7 @@ h1 {
     .game-container {
         flex-direction: column;
         height: auto;
+        overflow: visible;
     }
     
     .left-panel {
@@ -464,13 +469,19 @@ h1 {
     
     .generators-list {
         overflow-y: visible;
+        height: auto;
     }
 }
-    
-    .right-panel {
-        max-width: none;
-        height: 50vh;
-    }
+
+.gen-flavor {
+    font-size: 0.75rem;
+    color: #888;
+    font-style: italic;
+    margin-top: 6px;
+    line-height: 1.3;
 }
+
+
+
 
 
