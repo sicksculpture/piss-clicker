@@ -336,6 +336,7 @@ h1 {
 .generators-list {
     flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 10px;
     display: flex;
     flex-direction: column;
@@ -441,12 +442,35 @@ h1 {
 }
 
 @media (max-width: 768px) {
+    body {
+        overflow-y: auto;
+    }
+    
     .game-container {
         flex-direction: column;
+        height: auto;
     }
+    
+    .left-panel {
+        min-height: 50vh;
+        flex: none;
+    }
+
+    .right-panel {
+        max-width: none;
+        flex: none;
+        height: auto;
+    }
+    
+    .generators-list {
+        overflow-y: visible;
+    }
+}
     
     .right-panel {
         max-width: none;
         height: 50vh;
     }
 }
+
+
