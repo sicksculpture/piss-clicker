@@ -8,11 +8,11 @@ const state = {
     lastSaveTime: Date.now(),
     soundEnabled: false,
             generators: [
-        { id: 'mason_jar', name: 'Jar of Piss', image: 'assets/gen_mason_jar.png', baseCost: 15, basePPS: 0.1, basePPC: 0.1, owned: 0, desc: "First vessel of pure piss. Annealed soda-lime glass and a two-piece lid—just enough to stop the municipal leakage." },
+        { id: 'mason_jar', name: 'Jar of Piss', image: 'assets/gen_mason_jar.png', baseCost: 15, basePPS: 0.1, basePPC: 0.1, owned: 0, desc: "First vessel of pure piss. Annealed soda-lime glass and a two-piece lid just enough to stop the municipal leakage." },
         { id: 'pee_jug', name: 'Piss Jug', image: 'assets/gen_pee_jug.png', baseCost: 100, basePPS: 1, basePPC: 0.5, owned: 0, desc: "Polymer dampening lowers the resonance, but a gallon of piss beats perfection when you're fighting the S-trap." },
         { id: 'pee_bucket', name: 'Piss Bucket', image: 'assets/gen_pee_bucket.png', baseCost: 1100, basePPS: 8, basePPC: 4, owned: 0, desc: "Five gallons of morning-void piss dipoles. The cloudy meniscus at the top isn't oxidation; it's a tiny event horizon." },
         { id: 'cooler_full_of_pee', name: 'Cooler Full of Piss', image: 'assets/gen_cooler.png', baseCost: 12000, basePPS: 47, basePPC: 20, owned: 0, desc: "Insulated against fluorescent light. Keeps the piss cool enough to avoid chronological jitter." },
-        { id: 'pee_barrel', name: 'Piss Barrel', image: 'assets/gen_barrel.png', baseCost: 130000, basePPS: 260, basePPC: 100, owned: 0, desc: "Fifty-five gallons of steel-shielded piss. The garage floor is noticeably heavier now—dark-matter buoyancy." },
+        { id: 'pee_barrel', name: 'Piss Barrel', image: 'assets/gen_barrel.png', baseCost: 130000, basePPS: 260, basePPC: 100, owned: 0, desc: "Fifty-five gallons of steel-shielded piss. The garage floor is noticeably heavier now dark-matter buoyancy." },
         { id: 'pee_kiddie_pool', name: 'Piss Kiddie Pool', image: 'assets/gen_kiddie_pool.png', baseCost: 1.4e6, basePPS: 1400, basePPC: 500, owned: 0, desc: "Inflatable basin of piss arranged in a Fibonacci arc on the lawn. Neighbors flee within ninety seconds; the field filters out low-frequency observers." },
         { id: 'pee_above_ground_pool', name: 'Piss Above-Ground Pool', image: 'assets/gen_above_ground_pool.png', baseCost: 20e6, basePPS: 7800, basePPC: 2000, owned: 0, desc: "Big Plumbing called piss waste. We call it a backyard zero-point battery." },
         { id: 'pee_tanker_truck', name: 'Piss Tanker Truck', image: 'assets/gen_tanker_truck.png', baseCost: 330e6, basePPS: 44000, basePPC: 10000, owned: 0, desc: "Mobile piss containment unit. Every mile driven leaves the municipal drain coefficient approaching zero." },
