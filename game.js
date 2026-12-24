@@ -7,24 +7,24 @@ const state = {
     buyMode: 1,
     lastSaveTime: Date.now(),
     soundEnabled: false,
-            generators: [
-        { id: 'mason_jar', name: 'Jar of Piss', image: 'assets/gen_mason_jar.png', baseCost: 15, basePPS: 0.1, basePPC: 0.1, owned: 0, desc: "First vessel of pure piss. Annealed soda-lime glass and a two-piece lid—just enough to stop the municipal leakage." },
-        { id: 'pee_jug', name: 'Piss Jug', image: 'assets/gen_pee_jug.png', baseCost: 100, basePPS: 1, basePPC: 0.5, owned: 0, desc: "Polymer dampening lowers the resonance, but a gallon of piss beats perfection when you're fighting the S-trap." },
-        { id: 'pee_bucket', name: 'Piss Bucket', image: 'assets/gen_pee_bucket.png', baseCost: 1100, basePPS: 8, basePPC: 4, owned: 0, desc: "Five gallons of morning-void piss dipoles. The cloudy meniscus at the top isn't oxidation; it's a tiny event horizon." },
-        { id: 'cooler_full_of_pee', name: 'Cooler Full of Piss', image: 'assets/gen_cooler.png', baseCost: 12000, basePPS: 47, basePPC: 20, owned: 0, desc: "Insulated against fluorescent light. Keeps the piss cool enough to avoid chronological jitter." },
-        { id: 'pee_barrel', name: 'Piss Barrel', image: 'assets/gen_barrel.png', baseCost: 130000, basePPS: 260, basePPC: 100, owned: 0, desc: "Fifty-five gallons of steel-shielded piss. The garage floor is noticeably heavier now—dark-matter buoyancy." },
-        { id: 'pee_kiddie_pool', name: 'Piss Kiddie Pool', image: 'assets/gen_kiddie_pool.png', baseCost: 1.4e6, basePPS: 1400, basePPC: 500, owned: 0, desc: "Inflatable basin of piss arranged in a Fibonacci arc on the lawn. Neighbors flee within ninety seconds; the field filters out low-frequency observers." },
-        { id: 'pee_above_ground_pool', name: 'Piss Above-Ground Pool', image: 'assets/gen_above_ground_pool.png', baseCost: 20e6, basePPS: 7800, basePPC: 2000, owned: 0, desc: "Big Plumbing called piss waste. We call it a backyard zero-point battery." },
-        { id: 'pee_tanker_truck', name: 'Piss Tanker Truck', image: 'assets/gen_tanker_truck.png', baseCost: 330e6, basePPS: 44000, basePPC: 10000, owned: 0, desc: "Mobile piss containment unit. Every mile driven leaves the municipal drain coefficient approaching zero." },
-        { id: 'pee_olympic_pool', name: 'Piss Olympic Swimming Pool', image: 'assets/gen_olympic_pool.png', baseCost: 5.1e9, basePPS: 260000, basePPC: 50000, owned: 0, desc: "Regulation lanes of pure piss, non-Euclidean ambitions. The Vance-Ball Equation finally scales past the workbench." },
-        { id: 'pee_retaining_pond', name: 'Piss Retaining Pond', image: 'assets/gen_retaining_pond.png', baseCost: 75e9, basePPS: 1.6e6, basePPC: 300000, owned: 0, desc: "Catching the piss runoff before the sewer grid harvests it. Local waterfowl are beginning to decouple from linear time." },
-        { id: 'pee_lake', name: 'Piss Lake', image: 'assets/gen_lake.png', baseCost: 1e12, basePPS: 10e6, basePPC: 2e6, owned: 0, desc: "Nitrogenous piss spin at geographic scale. Commercial pilots report compass needles pointing strictly toward the amber." },
-        { id: 'pee_ocean', name: 'Piss Ocean', image: 'assets/gen_ocean.png', baseCost: 14e12, basePPS: 65e6, basePPC: 10e6, owned: 0, desc: "The entire water cycle reprogrammed into a liquid crystalline lattice of piss. Tides rise with chrono-static sovereignty." },
-        { id: 'pee_world', name: 'Piss World', image: 'assets/gen_world.png', baseCost: 170e12, basePPS: 430e6, basePPC: 50e6, owned: 0, desc: "Spacetime doesn't curve from baryonic mass alone. A planetary core of piss hums at an exact 432 Hz." },
-        { id: 'pee_solar_system', name: 'Piss Solar System', image: 'assets/gen_solar_system.png', baseCost: 2.1e15, basePPS: 2.9e9, basePPC: 300e6, owned: 0, desc: "Forget colliding protons in Geneva. The orbits lock cleanly around a single high-density piss core." },
-        { id: 'pee_galaxy', name: 'Piss Galaxy', image: 'assets/gen_galaxy.png', baseCost: 26e15, basePPS: 21e9, basePPC: 2e9, owned: 0, desc: "Spiral arms of pure unified piss. Entropy stalls completely as the cosmic drain is finally sealed." },
-        { id: 'pee_universe', name: 'Piss Universe', image: 'assets/gen_universe.png', baseCost: 310e15, basePPS: 150e9, basePPC: 10e9, owned: 0, desc: "Every galaxy, nebula, and vacuum fluctuation harmonized inside one closed-loop piss battery." },
-        { id: 'pee_singularity', name: 'Piss Singularity', image: 'assets/gen_singularity.png', baseCost: 71e18, basePPS: 250e12, basePPC: 15e12, owned: 0, desc: "Zero flush. Infinite piss density. The unified theory of everything resolved into one radiant point." }
+        generators: [
+        { id: 'mason_jar', name: 'Jar of Piss', image: 'assets/gen_mason_jar.png', baseCost: 15, basePPS: 0.1, basePPC: 0.1, owned: 0 },
+        { id: 'pee_jug', name: 'Piss Jug', image: 'assets/gen_pee_jug.png', baseCost: 100, basePPS: 1, basePPC: 0.5, owned: 0 },
+        { id: 'pee_bucket', name: 'Piss Bucket', image: 'assets/gen_pee_bucket.png', baseCost: 1100, basePPS: 8, basePPC: 4, owned: 0 },
+        { id: 'cooler_full_of_pee', name: 'Cooler Full of Piss', image: 'assets/gen_cooler.png', baseCost: 12000, basePPS: 47, basePPC: 20, owned: 0 },
+        { id: 'pee_barrel', name: 'Piss Barrel', image: 'assets/gen_barrel.png', baseCost: 130000, basePPS: 260, basePPC: 100, owned: 0 },
+        { id: 'pee_kiddie_pool', name: 'Piss Kiddie Pool', image: 'assets/gen_kiddie_pool.png', baseCost: 1.4e6, basePPS: 1400, basePPC: 500, owned: 0 },
+        { id: 'pee_above_ground_pool', name: 'Piss Above-Ground Pool', image: 'assets/gen_above_ground_pool.png', baseCost: 20e6, basePPS: 7800, basePPC: 2000, owned: 0 },
+        { id: 'pee_tanker_truck', name: 'Piss Tanker Truck', image: 'assets/gen_tanker_truck.png', baseCost: 330e6, basePPS: 44000, basePPC: 10000, owned: 0 },
+        { id: 'pee_olympic_pool', name: 'Piss Olympic Swimming Pool', image: 'assets/gen_olympic_pool.png', baseCost: 5.1e9, basePPS: 260000, basePPC: 50000, owned: 0 },
+        { id: 'pee_retaining_pond', name: 'Piss Retaining Pond', image: 'assets/gen_retaining_pond.png', baseCost: 75e9, basePPS: 1.6e6, basePPC: 300000, owned: 0 },
+        { id: 'pee_lake', name: 'Piss Lake', image: 'assets/gen_lake.png', baseCost: 1e12, basePPS: 10e6, basePPC: 2e6, owned: 0 },
+        { id: 'pee_ocean', name: 'Piss Ocean', image: 'assets/gen_ocean.png', baseCost: 14e12, basePPS: 65e6, basePPC: 10e6, owned: 0 },
+        { id: 'pee_world', name: 'Piss World', image: 'assets/gen_world.png', baseCost: 170e12, basePPS: 430e6, basePPC: 50e6, owned: 0 },
+        { id: 'pee_solar_system', name: 'Piss Solar System', image: 'assets/gen_solar_system.png', baseCost: 2.1e15, basePPS: 2.9e9, basePPC: 300e6, owned: 0 },
+        { id: 'pee_galaxy', name: 'Piss Galaxy', image: 'assets/gen_galaxy.png', baseCost: 26e15, basePPS: 21e9, basePPC: 2e9, owned: 0 },
+        { id: 'pee_universe', name: 'Piss Universe', image: 'assets/gen_universe.png', baseCost: 310e15, basePPS: 150e9, basePPC: 10e9, owned: 0 },
+        { id: 'pee_singularity', name: 'Piss Singularity', image: 'assets/gen_singularity.png', baseCost: 71e18, basePPS: 250e12, basePPC: 15e12, owned: 0 }
     ]
 };
 
@@ -208,7 +208,6 @@ const renderGenerators = () => {
             <div class="gen-info">
                 <div class="gen-name">${gen.name}</div>
                 <div class="gen-stats">PPC: +${formatNumber(gen.basePPC)} | PPS: ${formatNumber(gen.basePPS)} (PPM: ${formatNumber(gen.basePPS * 60)})</div>
-                <div class="gen-flavor">"${gen.desc}"</div>
             </div>
             <div class="gen-cost-container">
                 <div class="gen-cost" id="cost-${gen.id}">0</div>
@@ -487,7 +486,6 @@ const init = () => {
 };
 
 init();
-
 
 
 
