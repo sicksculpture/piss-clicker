@@ -1,12 +1,17 @@
+﻿const IS_DEV = true; // Set to true to show the cheat UI
 // Game state
 const state = {
     currentPiss: 0,
     lifetimePiss: 0,
+    pissThisRun: 0,
+    quantumBatteries: 0,
+    totalQuantumBatteries: 0,
     pps: 0,
     pissPerClick: 1,
     buyMode: 1,
     lastSaveTime: Date.now(),
     soundEnabled: false,
+    useScientificNotation: false,
             generators: [
         { id: 'mason_jar', name: 'Jar of Piss', image: 'assets/gen_mason_jar.png', baseCost: 15, basePPS: 0.1, basePPC: 0.1, owned: 0, desc: "First vessel of pure piss. Annealed soda-lime glass and a two-piece lid just enough to stop the municipal leakage." },
         { id: 'pee_jug', name: 'Piss Jug', image: 'assets/gen_pee_jug.png', baseCost: 100, basePPS: 1, basePPC: 0.5, owned: 0, desc: "Polymer dampening lowers the resonance, but a gallon of piss beats perfection when you're fighting the S-trap." },
@@ -27,12 +32,11 @@ const state = {
         { id: 'pee_singularity', name: 'Piss Singularity', image: 'assets/gen_singularity.png', baseCost: 71e18, basePPS: 250e12, basePPC: 15e12, owned: 0, desc: "Zero flush. Infinite piss density. The unified theory of everything resolved into one radiant point." }
     ]
 };
-
 const formatSuffixes = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
 function formatNumber(num) {
     if (isNaN(num) || num < 0 || !isFinite(num)) return "0";
     if (num < 1000) return Math.floor(num).toString();
-    if (num >= 1e33) return num.toExponential(3).replace("+", "");
+    if (state.useScientificNotation || num >= 1e33) return num.toExponential(3).replace("+", "");
     const tier = Math.log10(num) / 3 | 0;
     if (tier === 0) return num.toString();
     const suffix = formatSuffixes[tier];
@@ -41,7 +45,6 @@ function formatNumber(num) {
     const scaled = num / scale;
     return scaled.toFixed(3).replace(/\.?0+$/, '') + suffix;
 }
-
 const StorageAdapter = {
     key: 'piss_clicker_save',
     save: (data) => {
@@ -58,7 +61,6 @@ const StorageAdapter = {
         } catch (e) { return null; }
     }
 };
-
 const sanitizeSave = (saveObj) => {
     if (!saveObj) return false;
     let valid = true;
@@ -71,8 +73,12 @@ const sanitizeSave = (saveObj) => {
     };
     state.currentPiss = checkNum(saveObj.currentPiss, 0);
     state.lifetimePiss = checkNum(saveObj.lifetimePiss, 0);
+    state.pissThisRun = checkNum(saveObj.pissThisRun, 0);
+    state.quantumBatteries = checkNum(saveObj.quantumBatteries, 0);
+    state.totalQuantumBatteries = checkNum(saveObj.totalQuantumBatteries, 0);
     state.lastSaveTime = checkNum(saveObj.lastSaveTime, Date.now());
     state.soundEnabled = !!saveObj.soundEnabled;
+    state.useScientificNotation = !!saveObj.useScientificNotation;
     state.buyMode = saveObj.buyMode === 10 ? 10 : 1;
     
     if (Array.isArray(saveObj.generators)) {
@@ -81,9 +87,13 @@ const sanitizeSave = (saveObj) => {
             if (gen) gen.owned = checkNum(saveGen.owned, 0);
         });
     }
+    
+    if (state.totalQuantumBatteries === 0 && state.pissThisRun === 0 && state.lifetimePiss > 0) {
+        state.pissThisRun = state.lifetimePiss;
+    }
+    
     return true;
 };
-
 const elements = {
     currentPiss: document.getElementById('current-piss'),
     lifetimePiss: document.getElementById('lifetime-piss'),
@@ -94,8 +104,6 @@ const elements = {
     clickArea: document.getElementById('click-area'),
     soundToggleBtn: document.getElementById('sound-toggle-btn'),
     saveBtn: document.getElementById('save-btn'),
-    exportBtn: document.getElementById('export-btn'),
-    importBtn: document.getElementById('import-btn'),
     resetBtn: document.getElementById('reset-btn'),
     buy1xBtn: document.getElementById('buy-1x-btn'),
     buy10xBtn: document.getElementById('buy-10x-btn'),
@@ -104,13 +112,30 @@ const elements = {
     offlineBanner: document.getElementById('offline-banner'),
     offlineEarnings: document.getElementById('offline-earnings'),
     closeOfflineBtn: document.getElementById('close-offline-btn'),
-    rainContainer: document.getElementById('rain-container')
+    rainContainer: document.getElementById('rain-container'),
+    prestigeContainer: document.getElementById('prestige-container'),
+    unspentBatteries: document.getElementById('unspent-batteries'),
+    batteryBonus: document.getElementById('battery-bonus'),
+    pendingBatteries: document.getElementById('pending-batteries'),
+    prestigeBtn: document.getElementById('prestige-btn'),
+    debugBtn: document.getElementById('debug-btn'),
+    cheatModal: document.getElementById('cheat-modal'),
+    cheatCloseBtn: document.getElementById('cheat-close'),
+    cheatAddPissBtn: document.getElementById('cheat-add-piss'),
+    cheatTriggerAscendBtn: document.getElementById('cheat-trigger-ascend'),
+    cheatResetPrestigeBtn: document.getElementById('cheat-reset-prestige'),
+    notationBtn: document.getElementById('notation-btn'),
+    confirmModal: document.getElementById('confirm-modal'),
+    confirmMessage: document.getElementById('confirm-message'),
+    confirmYesBtn: document.getElementById('confirm-yes-btn'),
+    confirmNoBtn: document.getElementById('confirm-no-btn'),
+    versionBtn: document.getElementById('version-btn'),
+    patchNotesModal: document.getElementById('patch-notes-modal'),
+    patchNotesCloseBtn: document.getElementById('patch-notes-close')
 };
-
 const bgm = new Audio('assets/piss.mp3');
 bgm.loop = true;
 bgm.volume = 0.5;
-
 let audioCtx = null;
 const playClickSound = () => {
     if (!state.soundEnabled) return;
@@ -118,7 +143,6 @@ const playClickSound = () => {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const t = audioCtx.currentTime;
-
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -133,7 +157,6 @@ const playClickSound = () => {
         gain.connect(audioCtx.destination);
         osc.start(t);
         osc.stop(t + 0.1);
-
         const bufferSize = audioCtx.sampleRate * 0.1;
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -163,7 +186,6 @@ const playClickSound = () => {
         console.warn("Click SFX failed", e);
     }
 };
-
 const calculateCost = (gen, amount) => {
     if (amount === 1) {
         return Math.floor(gen.baseCost * Math.pow(1.15, gen.owned));
@@ -172,14 +194,30 @@ const calculateCost = (gen, amount) => {
     }
     return 0;
 };
-
+const getGeneratorMultiplier = (owned) => {
+    let multi = 1;
+    if (owned >= 10) multi *= 2;
+    if (owned >= 25) multi *= 2;
+    if (owned >= 50) multi *= 2;
+    if (owned >= 100) multi *= 5;
+    if (owned >= 250) multi *= 5;
+    if (owned >= 500) multi *= 10;
+    if (owned >= 1000) multi *= 10;
+    return multi;
+};
 const recalculatePPS = () => {
     let newPPS = 0;
     let newPPC = 1;
     state.generators.forEach(gen => {
-        newPPS += gen.owned * gen.basePPS;
-        newPPC += gen.owned * gen.basePPC;
+        const multi = getGeneratorMultiplier(gen.owned);
+        newPPS += gen.owned * gen.basePPS * multi;
+        newPPC += gen.owned * gen.basePPC * multi;
     });
+
+    const multiplier = 1 + (state.quantumBatteries * 0.10);
+    newPPS *= multiplier;
+    newPPC *= multiplier;
+
     state.pps = newPPS;
     state.pissPerClick = newPPC;
 
@@ -187,13 +225,75 @@ const recalculatePPS = () => {
     elements.ppm.textContent = formatNumber(state.pps * 60);
     if (elements.ppc) elements.ppc.textContent = formatNumber(state.pissPerClick);
 };
+const calculatePendingBatteries = () => {
+    if (state.pissThisRun < 1e12) return 0;
+    return Math.floor(Math.cbrt(state.pissThisRun / 1e12));
+};
+const updatePrestigeUI = () => {
+    if (state.lifetimePiss >= 1e12 || state.totalQuantumBatteries > 0) {
+        elements.prestigeContainer.classList.remove('hidden');
+        elements.unspentBatteries.textContent = formatNumber(state.quantumBatteries);
+        elements.batteryBonus.textContent = formatNumber(state.quantumBatteries * 25);
+        
+        const pending = calculatePendingBatteries();
+        elements.pendingBatteries.textContent = formatNumber(pending);
+        
+        if (pending > 0) {
+            elements.prestigeBtn.classList.remove('locked');
+            elements.prestigeBtn.style.opacity = '1';
+            elements.prestigeBtn.style.cursor = 'pointer';
+        } else {
+            elements.prestigeBtn.classList.add('locked');
+            elements.prestigeBtn.style.opacity = '0.5';
+            elements.prestigeBtn.style.cursor = 'not-allowed';
+        }
+    } else {
+        elements.prestigeContainer.classList.add('hidden');
+    }
+};
 
+let pendingConfirmAction = null;
+const showConfirmModal = (message, action) => {
+    elements.confirmMessage.textContent = message;
+    pendingConfirmAction = action;
+    elements.confirmModal.classList.remove('hidden');
+};
+
+elements.confirmNoBtn.addEventListener('click', () => {
+    elements.confirmModal.classList.add('hidden');
+    pendingConfirmAction = null;
+});
+
+elements.confirmYesBtn.addEventListener('click', () => {
+    elements.confirmModal.classList.add('hidden');
+    if (pendingConfirmAction) pendingConfirmAction();
+    pendingConfirmAction = null;
+});
+
+elements.prestigeBtn.addEventListener('click', () => {
+    const pending = calculatePendingBatteries();
+    if (pending > 0) {
+        showConfirmModal("Are you sure you want to fire up that piss powered time machine and head back to the start? You will lose your generators and current piss, but gain " + pending + " Quantum Piss Batteries. Each Quantum Piss Battery will push your piss production capabilities higher, allowing you to reach new levels of pissdom.", () => {
+            state.quantumBatteries += pending;
+            state.totalQuantumBatteries += pending;
+            state.currentPiss = 0;
+            state.pissThisRun = 0;
+            state.generators.forEach(gen => gen.owned = 0);
+
+            recalculatePPS();
+            updateDisplay();
+            updateRain();
+            saveGame();
+            showToast("Ascension Complete!");
+        });
+    }
+});
 const updateDisplay = () => {
     elements.currentPiss.textContent = formatNumber(state.currentPiss);
     elements.lifetimePiss.textContent = formatNumber(state.lifetimePiss);
     updateGeneratorsUI();
+    updatePrestigeUI();
 };
-
 const renderGenerators = () => {
     elements.generatorsContainer.innerHTML = '';
     state.generators.forEach(gen => {
@@ -207,7 +307,8 @@ const renderGenerators = () => {
             </div>
             <div class="gen-info">
                 <div class="gen-name">${gen.name}</div>
-                <div class="gen-stats">PPC: +${formatNumber(gen.basePPC)} | PPS: ${formatNumber(gen.basePPS)} (PPM: ${formatNumber(gen.basePPS * 60)})</div>
+                <div class="gen-stats" id="stats-${gen.id}"></div>
+                <div class="gen-current" id="current-${gen.id}"></div>
                 <div class="gen-flavor">"${gen.desc}"</div>
             </div>
             <div class="gen-cost-container">
@@ -229,8 +330,6 @@ const renderGenerators = () => {
         elements.generatorsContainer.appendChild(btn);
     });
 };
-
-
 let currentRainCount = 0;
 const updateRain = () => {
     let highestUnlocked = 0;
@@ -274,27 +373,58 @@ const updateRain = () => {
 };
 
 const updateGeneratorsUI = () => {
+    const multiplier = 1 + (state.quantumBatteries * 0.10);
     state.generators.forEach((gen, index) => {
-        const btn = document.getElementById(`gen-${gen.id}`);
+        const btn = document.getElementById('gen-' + gen.id);
         if (!btn) return;
-        
+
         if (index === 0 || state.generators[index - 1].owned > 0) {
             btn.style.display = 'flex';
         } else {
             btn.style.display = 'none';
         }
-        
+
         const cost = calculateCost(gen, state.buyMode);
         const affordable = state.currentPiss >= cost;
-        btn.className = `gen-btn ${affordable ? 'affordable' : 'locked'}`;
-        
-        const costEl = document.getElementById(`cost-${gen.id}`);
-        const ownedEl = document.getElementById(`owned-${gen.id}`);
+        btn.className = 'gen-btn ' + (affordable ? 'affordable' : 'locked');
+
+        const costEl = document.getElementById('cost-' + gen.id);
+        const ownedEl = document.getElementById('owned-' + gen.id);
         costEl.textContent = formatNumber(cost);
         ownedEl.textContent = gen.owned.toString();
+
+        const statsEl = document.getElementById('stats-' + gen.id);
+        const currentEl = document.getElementById('current-' + gen.id);
+        if (statsEl && currentEl) {
+            const currentMulti = getGeneratorMultiplier(gen.owned);
+            const newMulti = getGeneratorMultiplier(gen.owned + state.buyMode);
+
+            const currentTotalPPC = gen.basePPC * gen.owned * currentMulti * multiplier;
+            const currentTotalPPS = gen.basePPS * gen.owned * currentMulti * multiplier;
+
+            const newTotalPPC = gen.basePPC * (gen.owned + state.buyMode) * newMulti * multiplier;
+            const newTotalPPS = gen.basePPS * (gen.owned + state.buyMode) * newMulti * multiplier;
+
+            const addedPPC = newTotalPPC - currentTotalPPC;
+            const addedPPS = newTotalPPS - currentTotalPPS;
+            const addedPPM = addedPPS * 60;
+
+            statsEl.textContent = 'PPC: +' + formatNumber(addedPPC) + ' | PPS: +' + formatNumber(addedPPS) + ' (PPM: +' + formatNumber(addedPPM) + ')';
+
+            if (gen.owned > 0) {
+                const currentPPM = currentTotalPPS * 60;
+                let text = 'Producing: ' + formatNumber(currentTotalPPC) + ' PPC | ' + formatNumber(currentTotalPPS) + ' PPS (' + formatNumber(currentPPM) + ' PPM)';
+                if (currentMulti > 1) {
+                    text += ' [x' + currentMulti + ' Multiplier]';
+                }
+                currentEl.textContent = text;
+                currentEl.style.display = 'block';
+            } else {
+                currentEl.style.display = 'none';
+            }
+        }
     });
 };
-
 const buyGenerator = (gen) => {
     const cost = calculateCost(gen, state.buyMode);
     if (state.currentPiss >= cost) {
@@ -305,7 +435,6 @@ const buyGenerator = (gen) => {
         updateRain();
     }
 };
-
 const spawnFloatingText = (x, y, amount) => {
     const el = document.createElement('div');
     el.className = 'floating-text';
@@ -315,7 +444,6 @@ const spawnFloatingText = (x, y, amount) => {
     elements.clickArea.appendChild(el);
     setTimeout(() => el.remove(), 1000);
 };
-
 let lastTick = performance.now();
 const gameLoop = (currentTime) => {
     const deltaTime = currentTime - lastTick;
@@ -325,18 +453,17 @@ const gameLoop = (currentTime) => {
         if (gained > 0) {
             state.currentPiss += gained;
             state.lifetimePiss += gained;
+            state.pissThisRun += gained;
             updateDisplay();
         }
         lastTick = currentTime;
     }
     requestAnimationFrame(gameLoop);
 };
-
 const saveGame = () => {
     state.lastSaveTime = Date.now();
     StorageAdapter.save(state);
 };
-
 const showToast = (message) => {
     elements.toast.textContent = message;
     elements.toast.classList.remove('hidden');
@@ -346,22 +473,46 @@ const showToast = (message) => {
         setTimeout(() => elements.toast.classList.add('hidden'), 300);
     }, 2000);
 };
-
 elements.mainClickBtn.addEventListener('click', (e) => {
     state.currentPiss += state.pissPerClick;
     state.lifetimePiss += state.pissPerClick;
+    state.pissThisRun += state.pissPerClick;
     updateDisplay();
     elements.mainClickBtn.classList.remove('squish');
     void elements.mainClickBtn.offsetWidth;
     elements.mainClickBtn.classList.add('squish');
-    
+
     const rect = elements.clickArea.getBoundingClientRect();
     const x = e.clientX - rect.left - 20;
     const y = e.clientY - rect.top - 20;
     spawnFloatingText(x, y, state.pissPerClick);
     playClickSound();
 });
-
+// Cheat functions for debugging
+window.cheat = {
+    addPiss: (amount = 1e15) => {
+        state.currentPiss += amount;
+        state.lifetimePiss += amount;
+        state.pissThisRun += amount;
+        updateDisplay();
+        console.log(`Added ${formatNumber(amount)} Piss!`);
+    },
+    triggerAscend: () => {
+        state.pissThisRun = 170e12 * 8; // Enough for 2 batteries
+        state.lifetimePiss = Math.max(state.lifetimePiss, state.pissThisRun);
+        state.currentPiss = Math.max(state.currentPiss, state.pissThisRun);
+        updateDisplay();
+        console.log("Set Piss This Run to guarantee 2 QPB. Check your Ascension button!");
+    },
+    resetPrestige: () => {
+        state.quantumBatteries = 0;
+        state.totalQuantumBatteries = 0;
+        state.pissThisRun = 0;
+        recalculatePPS();
+        updateDisplay();
+        console.log("Reset prestige progress.");
+    }
+};
 const applySoundState = () => {
     const img = elements.soundToggleBtn.querySelector('img');
     if (state.soundEnabled) {
@@ -372,70 +523,37 @@ const applySoundState = () => {
         img.src = 'assets/btn_sound_off.png';
     }
 };
-
 elements.soundToggleBtn.addEventListener('click', () => {
     state.soundEnabled = !state.soundEnabled;
     applySoundState();
     saveGame();
 });
-
 elements.saveBtn.addEventListener('click', () => {
     saveGame();
     showToast("Saved!");
 });
-
-elements.exportBtn.addEventListener('click', () => {
-    saveGame();
-    const saveString = btoa(JSON.stringify(state));
-    navigator.clipboard.writeText(saveString).then(() => {
-        showToast("Save copied to clipboard!");
-    }).catch(() => showToast("Failed to copy save."));
-});
-
-elements.importBtn.addEventListener('click', () => {
-    const saveString = prompt("Paste your exported save data here:");
-    if (!saveString) return;
-    try {
-        const decoded = JSON.parse(atob(saveString));
-        if (sanitizeSave(decoded)) {
-            recalculatePPS();
-            updateDisplay();
-            saveGame();
-            showToast("Save imported!");
-        } else {
-            showToast("Invalid save data.");
-        }
-    } catch (e) {
-        showToast("Error importing save.");
-    }
-});
-
 elements.resetBtn.addEventListener('click', () => {
-    if (confirm("Are you sure you want to hard reset? This will erase all your progress!")) {
+    showConfirmModal("Are you sure you want to hard reset? This will erase all your progress!", () => {
         window.removeEventListener('beforeunload', saveGame);
         localStorage.removeItem(StorageAdapter.key);
         location.reload();
-    }
+    });
 });
-
 elements.buy1xBtn.addEventListener('click', () => {
     state.buyMode = 1;
     elements.buy1xBtn.classList.add('active');
     elements.buy10xBtn.classList.remove('active');
     updateGeneratorsUI();
 });
-
 elements.buy10xBtn.addEventListener('click', () => {
     state.buyMode = 10;
     elements.buy10xBtn.classList.add('active');
     elements.buy1xBtn.classList.remove('active');
     updateGeneratorsUI();
 });
-
 elements.closeOfflineBtn.addEventListener('click', () => {
     elements.offlineBanner.classList.add('hidden');
 });
-
 document.querySelectorAll('img').forEach(img => {
     const applyFallback = function() { this.classList.add('fallback'); };
     img.addEventListener('error', applyFallback);
@@ -443,7 +561,47 @@ document.querySelectorAll('img').forEach(img => {
         img.classList.add('fallback');
     }
 });
-
+// Cheat Menu UI Listeners
+elements.debugBtn.addEventListener('click', () => {
+    elements.cheatModal.classList.remove('hidden');
+});
+elements.cheatCloseBtn.addEventListener('click', () => {
+    elements.cheatModal.classList.add('hidden');
+});
+elements.cheatAddPissBtn.addEventListener('click', () => {
+    window.cheat.addPiss();
+    showToast("Cheat: Added 1e15 Piss");
+});
+elements.cheatTriggerAscendBtn.addEventListener('click', () => {
+    window.cheat.triggerAscend();
+    showToast("Cheat: Ready to Ascend");
+});
+elements.cheatResetPrestigeBtn.addEventListener('click', () => {
+    window.cheat.resetPrestige();
+    showToast("Cheat: Prestige Reset");
+});
+elements.versionBtn.addEventListener('click', () => {
+    elements.patchNotesModal.classList.remove('hidden');
+});
+elements.patchNotesCloseBtn.addEventListener('click', () => {
+    elements.patchNotesModal.classList.add('hidden');
+});
+elements.patchNotesModal.addEventListener('click', (e) => {
+    if (e.target === elements.patchNotesModal) {
+        elements.patchNotesModal.classList.add('hidden');
+    }
+});
+elements.notationBtn.addEventListener('click', () => {
+    state.useScientificNotation = !state.useScientificNotation;
+    const span = elements.notationBtn.querySelector('span');
+    if (span) {
+        span.textContent = state.useScientificNotation ? '1eX' : '1M';
+        span.style.color = state.useScientificNotation ? 'var(--accent-color)' : 'inherit';
+    }
+    recalculatePPS();
+    updateDisplay();
+    saveGame();
+});
 const init = () => {
     const saved = StorageAdapter.load();
     if (saved) {
@@ -461,9 +619,16 @@ const init = () => {
             if (gained > 0) {
                 state.currentPiss += gained;
                 state.lifetimePiss += gained;
+                state.pissThisRun += gained;
                 elements.offlineEarnings.textContent = formatNumber(gained);
                 elements.offlineBanner.classList.remove('hidden');
             }
+    
+    const notSpan = elements.notationBtn.querySelector('span');
+    if (notSpan) {
+        notSpan.textContent = state.useScientificNotation ? '1eX' : '1M';
+        notSpan.style.color = state.useScientificNotation ? 'var(--accent-color)' : 'inherit';
+    }
         }
     }
     
@@ -473,6 +638,9 @@ const init = () => {
     updateRain();
     applySoundState();
     
+    if (!IS_DEV) {
+        elements.debugBtn.style.display = 'none';
+    }
     lastTick = performance.now();
     requestAnimationFrame(gameLoop);
     
@@ -485,16 +653,4 @@ const init = () => {
     };
     document.addEventListener('click', unlockAudio);
 };
-
 init();
-
-
-
-
-
-
-
-
-
-
-
