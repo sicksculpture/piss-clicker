@@ -1,4 +1,4 @@
-﻿const IS_DEV = true; // Set to true to show the cheat UI
+﻿const IS_DEV = false; // Set to true to show the cheat UI
 // Game state
 const state = {
     currentPiss: 0,
