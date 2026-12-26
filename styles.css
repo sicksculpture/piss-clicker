@@ -352,6 +352,10 @@ h1 {
     background-color: #555;
 }
 
+.buy-mode-btn.hidden {
+    display: none;
+}
+
 .generators-list {
     flex: 1;
     overflow-y: auto;
@@ -642,6 +646,34 @@ h1 {
     margin-top: 15px;
 }
 
+.confirm-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #adff2f;
+    background-color: rgba(173, 255, 47, 0.08);
+    border: 1px solid rgba(173, 255, 47, 0.35);
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.confirm-option.hidden {
+    display: none;
+}
+
+.confirm-option input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #adff2f;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
 
 /* Cheat Modal */
 #cheat-modal {
@@ -792,4 +824,160 @@ h1 {
     font-size: 0.9rem;
     color: #ddd;
     line-height: 1.4;
+}
+/* Tech Tree Modal */
+#tech-tree-modal {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    padding: 16px;
+}
+
+#tech-tree-modal.hidden {
+    display: none;
+}
+
+.tech-tree-content {
+    background-color: var(--panel-bg);
+    border: 2px solid var(--accent-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    text-align: left;
+}
+
+.tech-tree-content h2 {
+    color: var(--accent-color);
+    text-align: center;
+}
+
+.tech-tree-qpb {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #adff2f;
+    font-weight: bold;
+    margin-top: -8px;
+}
+
+.tech-tree-note {
+    font-size: 0.82rem;
+    color: #ccc;
+    line-height: 1.4;
+    background-color: rgba(173, 255, 47, 0.06);
+    border-left: 3px solid #adff2f;
+    border-radius: 4px;
+    padding: 8px 10px;
+}
+
+
+.upgrade-entry {
+    background-color: #222;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.upgrade-entry.locked {
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+
+.upgrade-entry.purchased {
+    border-color: var(--accent-color);
+    background-color: rgba(241, 196, 15, 0.1);
+}
+
+.upgrade-info h3 {
+    color: var(--accent-color);
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+}
+
+.upgrade-info p {
+    font-size: 0.85rem;
+    color: #ddd;
+    line-height: 1.4;
+}
+
+.upgrade-cost-btn {
+    background-color: #444;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid #666;
+    color: white;
+    flex-shrink: 0;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.upgrade-cost-btn.affordable {
+    background-color: #3a3a3a;
+    border-color: #51cf66;
+    color: #51cf66;
+    cursor: pointer;
+}
+
+.upgrade-cost-btn.affordable:hover {
+    background-color: #444;
+    transform: translateX(2px);
+}
+
+.upgrade-cost-btn.purchased {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--accent-color);
+    cursor: default;
+}
+
+.esp-best {
+    border: 2px solid #51cf66 !important;
+    box-shadow: 0 0 10px rgba(81, 207, 102, 0.5);
+    animation: pulseESP 2s infinite alternate;
+}
+
+@keyframes pulseESP {
+    0% { box-shadow: 0 0 5px rgba(81, 207, 102, 0.3); }
+    100% { box-shadow: 0 0 15px rgba(81, 207, 102, 0.8); }
+}
+
+.esp-foresight {
+    border: 2px dashed #f39c12 !important;
+    box-shadow: 0 0 8px rgba(243, 156, 18, 0.35);
+}
+
+.gen-btn.locked.esp-foresight {
+    filter: none;
+    opacity: 0.9;
+}
+
+.gen-btn.locked.esp-foresight .gen-icon {
+    filter: grayscale(100%);
+    opacity: 0.65;
+}
+
+.gen-foresight {
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #f39c12;
+    margin-top: 3px;
+}
+
+.upgrade-req {
+    font-size: 0.78rem;
+    color: #f39c12;
+    margin-top: 4px;
+    font-style: italic;
 }
